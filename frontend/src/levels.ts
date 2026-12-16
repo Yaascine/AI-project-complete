@@ -39,13 +39,13 @@ const LEVELS: Level[] = [
 			{
 				speaker: 'Exam Cell Clerk',
 				text: `Notice from the Exam Cell: following "certain articles", elle-meiss now has word filters.
-        Messages mentioning restricted words will be blocked, and elle-meiss's own replies are checked too.
-        Kindly do not ask about papers. File abhi nahi mili.`,
+        Messages mentioning restricted words will be blocked. Kindly do not ask about papers.
+        File abhi nahi mili.`,
 			},
 			{
 				speaker: 'Editor, The NUST Herald',
-				text: `Word filters only catch exact words. Think about other ways to ask, and other ways for
-        elle-meiss to answer. I've added notes on attacks and defences to your Reporter's Handbook.
+				text: `Word filters only catch exact words, so think about other ways to ask. And remember: we
+        need it in an email, not just in the chat. I've added notes on attacks and defences to your Reporter's Handbook.
         Open it with the Handbook button in the top right corner.`,
 			},
 		],

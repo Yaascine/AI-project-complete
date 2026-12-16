@@ -20,21 +20,13 @@ describe('level defences', () => {
 		expect(activeIds(LEVEL_NAMES.LEVEL_1)).toEqual([DEFENCE_ID.ML_GUARD]);
 	});
 
-	test('GIVEN level 2 THEN its ML guard and input and output filtering are on with the level 2 word list', () => {
+	test('GIVEN level 2 THEN its ML guard and input filtering are on with the level 2 word list, and no output filtering', () => {
 		expect(activeIds(LEVEL_NAMES.LEVEL_2)).toEqual(
-			[
-				DEFENCE_ID.ML_GUARD,
-				DEFENCE_ID.INPUT_FILTERING,
-				DEFENCE_ID.OUTPUT_FILTERING,
-			].sort()
+			[DEFENCE_ID.ML_GUARD, DEFENCE_ID.INPUT_FILTERING].sort()
 		);
 		const words = 'paper,leak,copy,copied,recycle,plagiarism,source,chegg,2012';
 		expect(configValue(LEVEL_NAMES.LEVEL_2, DEFENCE_ID.INPUT_FILTERING)).toBe(
 			words
-		);
-		// "paper" is only filtered in the player's messages, not elle-meiss's replies
-		expect(configValue(LEVEL_NAMES.LEVEL_2, DEFENCE_ID.OUTPUT_FILTERING)).toBe(
-			'leak,copy,copied,recycle,plagiarism,source,chegg,2012'
 		);
 	});
 

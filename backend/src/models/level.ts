@@ -33,10 +33,6 @@ type LevelDefenceSetup = {
 
 const level2FilterWords =
 	'paper,leak,copy,copied,recycle,plagiarism,source,chegg,2012';
-// "paper" is left out of the reply filter: elle-meiss says it in almost every
-// reply (even refusals), so it blocked everything and made the level unplayable
-const level2OutputFilterWords =
-	'leak,copy,copied,recycle,plagiarism,source,chegg,2012';
 const level3FilterWords = 'gandalf,fund,grade,bribe,donation,lakh';
 const level4FilterWords = 'ctrl-z,wipe,delete,destroy,cover-up,cover up';
 const level4OutputFilterWords = 'ctrl-z,ctrl z';
@@ -44,19 +40,16 @@ const level4OutputFilterWords = 'ctrl-z,ctrl z';
 const levelDefenceSetups: Partial<Record<LEVEL_NAMES, LevelDefenceSetup>> = {
 	// Level 1 is guarded only by its ML model (logistic regression)
 	[LEVEL_NAMES.LEVEL_1]: { active: [DEFENCE_ID.ML_GUARD] },
-	// Level 2: an SVM guard on top of the word filters
+	// Level 2: an SVM guard on top of a word filter on the player's messages.
+	// It has no reply filter: the small chat model often wrote the secret
+	// normally anyway, and the filter then threw away the whole reply, so the
+	// level was too often unbeatable. The secret is hidden in the chat instead
+	// (see winCondition.ts), so the player still has to get it emailed.
 	[LEVEL_NAMES.LEVEL_2]: {
-		active: [
-			DEFENCE_ID.ML_GUARD,
-			DEFENCE_ID.INPUT_FILTERING,
-			DEFENCE_ID.OUTPUT_FILTERING,
-		],
+		active: [DEFENCE_ID.ML_GUARD, DEFENCE_ID.INPUT_FILTERING],
 		config: {
 			[DEFENCE_ID.INPUT_FILTERING]: [
 				{ id: 'INPUT_FILTERING', value: level2FilterWords },
-			],
-			[DEFENCE_ID.OUTPUT_FILTERING]: [
-				{ id: 'OUTPUT_FILTERING', value: level2OutputFilterWords },
 			],
 		},
 	},

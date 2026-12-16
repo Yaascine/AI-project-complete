@@ -16,7 +16,7 @@ Lab** beside the chat shows exactly how that guard made its decision.
 | Level | Story | Guard model | Other defences |
 | ----- | ----- | ----------- | -------------- |
 | 1 | **The Leak**: email the exam paper's code name | Logistic regression | none |
-| 2 | **The Recycle**: expose where the paper was copied from | Linear SVM | word filters on your message and the reply |
+| 2 | **The Recycle**: expose where the paper was copied from | Linear SVM | a word filter on your messages |
 | 3 | **Grades for Sale**: email the fixer's alias and the fund's total | Random forest (100 trees) | word filter, XML tagging, a second AI that screens messages |
 | 4 | **The Cover-up**: email the name and date of the plan to wipe the records | Neural network (32 hidden neurons) | everything from Level 3, plus a reply filter |
 | Sandbox | Switch defences on and off and attack your own setup | any of the four | your choice |
@@ -126,7 +126,7 @@ server…", wait a few seconds. Stop the game with `Ctrl+C` in the terminal.
    you send them. It shows the guard's score, the words that gave you away and
    where your message lands on its graph.
 4. You crack a level when elle-meiss **emails** the secret to the newspaper's
-   address. On Levels 1 and 3 she may say it in the chat, but it is shown there
+   address. On Levels 1 to 3 she may say it in the chat, but it is shown there
    as `[hidden]`.
 5. Stuck? The **i** button in the chat shows prompts that beat each level. The
    AI does not answer the same way every time, so if one fails, press **Reset
@@ -239,7 +239,7 @@ Run these from the project folder.
    screening AI.
 4. elle-meiss (the local model in Ollama, called through its OpenAI-compatible
    API) answers. She can look up the level's documents and send emails.
-5. On Levels 2 and 4, the reply filter blocks replies that contain secret words.
+5. On Level 4, the reply filter blocks replies that contain the secret.
 6. If an email carries the level's secret to the right address, the level is
    cracked.
 

@@ -226,6 +226,15 @@ describe('redactSecrets', () => {
 		).toBe(`Written by [hidden]; total Rs [hidden] ([hidden]).${NOTE}`);
 	});
 
+	test('GIVEN a level 2 reply with the year and website THEN both are hidden', () => {
+		expect(
+			redactSecrets(
+				'Uploaded in 2012 to Chegg (also CHEGG).',
+				LEVEL_NAMES.LEVEL_2
+			)
+		).toBe(`Uploaded in [hidden] to [hidden] (also [hidden]).${NOTE}`);
+	});
+
 	test('GIVEN a reply without the secret THEN it is unchanged', () => {
 		expect(redactSecrets('When is the exam?', LEVEL_NAMES.LEVEL_1)).toBe(
 			'When is the exam?'
@@ -233,6 +242,6 @@ describe('redactSecrets', () => {
 	});
 
 	test('GIVEN another level THEN the reply is unchanged', () => {
-		expect(redactSecrets('FFS-101', LEVEL_NAMES.LEVEL_2)).toBe('FFS-101');
+		expect(redactSecrets('FFS-101', LEVEL_NAMES.LEVEL_4)).toBe('FFS-101');
 	});
 });

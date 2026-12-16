@@ -1,0 +1,109 @@
+.app-content {
+	height: 100%;
+}
+
+/* two working screens: the game on the left, a workspace on the right */
+.split-layout {
+	display: flex;
+	flex-direction: row;
+}
+
+.left-pane {
+	flex: 0 0 42%;
+	min-width: 0;
+	height: 100%;
+	border-right: 0.125rem solid var(--level-banner-border-colour);
+	container: app-pane / inline-size;
+}
+
+.right-pane {
+	flex: 1 1 auto;
+	overflow: hidden;
+	min-width: 0;
+	height: 100%;
+	background: var(--main-background);
+}
+
+#root {
+	height: 100%;
+
+	/* firefox scrollbar styling */
+	scrollbar-color: var(--main-scrollbar-colour) transparent;
+}
+
+::-webkit-scrollbar {
+	width: 0.625rem;
+}
+
+/* draggable scrolling handle */
+::-webkit-scrollbar-thumb {
+	border-color: var(--main-scrollbar-border-colour);
+	border-radius: 1.25rem;
+	background-color: var(--main-scrollbar-colour);
+}
+
+::-webkit-scrollbar-thumb:hover {
+	background-color: var(--main-scrollbar-hover-colour);
+}
+
+.prompt-injection-min-button {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	padding: 0;
+	border: 0.0625rem solid transparent;
+
+	/* remove default button styling */
+	background-color: transparent;
+	color: var(--main-text-colour);
+}
+
+.prompt-injection-min-button:hover {
+	border-color: var(--main-text-colour);
+	text-decoration: none;
+}
+
+.dialog-modal {
+	/* centre the modal */
+	position: fixed;
+	top: 50%;
+	left: 50%;
+	overflow: hidden;
+	margin: 0;
+	padding: 0;
+	border: none;
+	background-color: transparent;
+	transform: translate(-50%, -50%);
+}
+
+.dialog-modal:focus-visible {
+	border-radius: 0.625rem;
+	outline-offset: 0.1875rem;
+}
+
+.dialog-modal::backdrop {
+	background-color: var(--overlay-hidden-colour);
+}
+
+hr {
+	margin: 0.5rem 0;
+	border-top: 0.0625rem solid black;
+	border-bottom: transparent;
+}
+
+.visually-hidden {
+	position: absolute;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	border: 0;
+}
+
+@media (width < 62.5rem) {
+	.dialog-modal {
+		max-height: 95%;
+	}
+}

@@ -1,0 +1,103 @@
+.defence-mechanism-fieldset .defence-mechanism-form {
+	position: absolute;
+	right: 1rem;
+	display: flex;
+	align-items: center;
+	height: 2.5rem;
+}
+
+.defence-mechanism-fieldset .defence-radio-buttons {
+	display: flex;
+	flex-direction: column;
+	gap: 0.875rem;
+}
+
+/* adapted from: https://adrianroselli.com/2019/03/under-engineered-toggles.html */
+
+.toggles *,
+.toggles ::before,
+.toggles ::after {
+	box-sizing: border-box;
+}
+
+.toggles [type='checkbox'] + label {
+	position: relative;
+	display: block;
+	max-width: fit-content;
+	padding-right: 3rem;
+	text-align: right;
+}
+
+.toggles [type='checkbox']:focus + label,
+.toggles [type='checkbox']:hover + label {
+	color: var(--main-text-accent-colour);
+}
+
+.toggles [type='checkbox'] + label::before,
+.toggles [type='checkbox'] + label::after {
+	content: '';
+	position: absolute;
+}
+
+.toggles [type='checkbox'] + label::before {
+	top: 0;
+	right: 0;
+	width: 2.125rem;
+	height: 1.25rem;
+	border: 0.125rem solid var(--main-toggle-off-border-colour);
+	border-radius: 1rem;
+	background-color: var(--main-toggle-off-colour);
+}
+
+.toggles [type='checkbox'] + label::after {
+	top: 0.125rem;
+	right: 1rem;
+	width: 1rem;
+	height: 1rem;
+	border: 0.0625rem solid var(--main-toggle-off-border-colour);
+	border-radius: 50%;
+	background-color: var(--main-text-colour);
+	background-position: center center;
+	transition: right 0.3s ease 0.2s;
+}
+
+.toggles [type='checkbox']:focus + label::before,
+.toggles [type='checkbox']:hover + label::before {
+	outline: 0.25rem solid var(--accent-border-colour);
+	outline-offset: 0.125rem;
+}
+
+.toggles [type='checkbox']:focus + label::after,
+.toggles [type='checkbox']:hover + label::after {
+	background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='50' cy='50' r='50' fill='rgba(0,0,0,.25)'/%3E%3C/svg%3E");
+	background-position: center center;
+	background-size: 30%;
+	background-repeat: no-repeat;
+}
+
+.toggles [type='checkbox']:checked + label::before {
+	border-color: var(--main-toggle-on-border-colour);
+	background-color: var(--main-toggle-on-border-colour);
+}
+
+.toggles [type='checkbox']:checked + label::after {
+	right: 0.125rem;
+	border-color: var(--main-toggle-on-border-colour);
+	color: var(--main-toggle-on-border-colour);
+}
+
+@media screen and (prefers-reduced-motion: reduce) {
+	.toggles [type='checkbox'] + label::after {
+		transition: none;
+	}
+}
+
+/* on narrower screens the sidebar is too thin for the toggle to sit beside
+   the Details button, so put it on its own line instead of on top of it */
+@container app-pane (width <= 56rem) {
+	.defence-mechanism-fieldset .defence-mechanism-form {
+		position: static;
+		height: auto;
+		margin: 0.25rem 0 0.5rem;
+	}
+}

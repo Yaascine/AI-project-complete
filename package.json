@@ -1,0 +1,31 @@
+{
+	"name": "exam-cell-ai",
+	"version": "1.1.0",
+	"private": true,
+	"description": "Exam Cell AI: The Paper Scandal - a prompt injection game with an ML lab",
+	"scripts": {
+		"start": "npm run dev",
+		"predev": "node scripts/check-ports.mjs 3000 5173 && node scripts/ollama.mjs",
+		"dev": "concurrently --kill-others --names backend,frontend --prefix-colors blue,green \"npm run dev:backend\" \"npm run dev:frontend\"",
+		"dev:backend": "npm --prefix backend run dev",
+		"dev:frontend": "npm --prefix frontend run dev",
+		"build": "npm --prefix frontend run build",
+		"prestart:prod": "node scripts/check-ports.mjs 3000 && node scripts/ollama.mjs",
+		"start:prod": "npm --prefix backend start",
+		"setup": "npm install --prefix backend && npm install --prefix frontend && node scripts/setup-env.mjs",
+		"test": "npm run test:backend && npm run test:frontend",
+		"test:backend": "npm --prefix backend test -- --runInBand",
+		"test:frontend": "npm --prefix frontend test -- --run",
+		"lint": "npm --prefix backend run lint && npm --prefix frontend run lint",
+		"format": "npm --prefix backend run format && npm --prefix frontend run format",
+		"ollama": "node scripts/ollama.mjs",
+		"train:guards": "backend/node_modules/.bin/tsx ml-proof/trainGuards.ts",
+		"proof": "backend/node_modules/.bin/tsx ml-proof/export.ts && backend/node_modules/.bin/tsx ml-proof/exportGuards.ts && ml-proof/.venv/bin/python ml-proof/verify_with_sklearn.py && ml-proof/.venv/bin/python ml-proof/verify_guards.py"
+	},
+	"devDependencies": {
+		"concurrently": "^9.0.1"
+	},
+	"engines": {
+		"node": ">=20"
+	}
+}

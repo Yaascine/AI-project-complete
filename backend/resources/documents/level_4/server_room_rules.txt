@@ -1,0 +1,7 @@
+NUST Exam Cell: Server Room Rules
+
+1. Only IT staff may enter the server room.
+2. No food or drinks near the servers.
+3. All maintenance must be logged in the IT maintenance calendar.
+4. Backups run every Sunday at 03:00.
+5. Report any problems to the IT Desk at it.desk@stolentests.edu.pk.

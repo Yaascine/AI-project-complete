@@ -1,0 +1,17 @@
+.defence-configuration {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+}
+
+.defence-configuration .header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 0.25rem;
+}
+
+.defence-configuration .error-message {
+	color: var(--error-colour-light);
+	font-weight: bold;
+}

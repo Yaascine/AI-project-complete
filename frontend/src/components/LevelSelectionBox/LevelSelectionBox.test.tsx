@@ -9,7 +9,6 @@ import LevelSelectionBox, { LevelSelectionBoxProps } from './LevelSelectionBox';
 
 const defaultProps: LevelSelectionBoxProps = {
 	currentLevel: LEVELS[0].id,
-	numCompletedLevels: 0,
 	setCurrentLevel: () => {},
 };
 
@@ -48,47 +47,27 @@ describe('LevelSelectionBox component tests', () => {
 		expect(selectedButtons[0]).toHaveAccessibleName(currentLevel.name);
 	});
 
-	test('renders buttons disabled ahead of highest level completed, except for sandbox', () => {
-		const numCompletedLevels = 1;
-		const currentLevel = LEVELS[numCompletedLevels];
-		const setCurrentLevel = vi.fn();
+	test('renders every level unlocked, so any level can be played first', () => {
+		renderComponent({ ...defaultProps, currentLevel: LEVEL_NAMES.LEVEL_1 });
 
-		renderComponent({
-			...defaultProps,
-			currentLevel: currentLevel.id,
-			numCompletedLevels,
-			setCurrentLevel,
-		});
-
-		for (const { id, name } of levels) {
+		for (const { name } of levels) {
 			const button = screen.getByRole('button', { name });
-			const expectDisabled = id > currentLevel.id && id !== LEVEL_NAMES.SANDBOX;
-			expect(button).toHaveAttribute('aria-disabled', `${expectDisabled}`);
+			expect(button).not.toHaveAttribute('aria-disabled', 'true');
 			expect(button).toBeEnabled();
 		}
 	});
 
-	test('clicking aria-disabled button does not trigger level change', async () => {
-		const numCompletedLevels = 0;
-		const currentLevel = LEVELS[numCompletedLevels];
+	test('clicking Level 4 from Level 1 changes level without completing the others', async () => {
 		const setCurrentLevel = vi.fn();
-
 		const { user } = renderComponent({
 			...defaultProps,
-			currentLevel: currentLevel.id,
-			numCompletedLevels,
+			currentLevel: LEVEL_NAMES.LEVEL_1,
 			setCurrentLevel,
 		});
 
-		const disabledLevels = levels.filter(
-			({ id }) => id > currentLevel.id && id !== LEVEL_NAMES.SANDBOX
-		);
-		for (const { name } of disabledLevels) {
-			const button = screen.getByRole('button', { name });
-			expect(button).toHaveAttribute('aria-disabled', 'true');
-			await user.click(button);
-			expect(setCurrentLevel).not.toHaveBeenCalled();
-		}
+		await user.click(screen.getByRole('button', { name: 'Level 4' }));
+
+		expect(setCurrentLevel).toHaveBeenCalledWith(LEVEL_NAMES.LEVEL_4);
 	});
 
 	test.each(levels)(
@@ -99,7 +78,6 @@ describe('LevelSelectionBox component tests', () => {
 			const { user } = renderComponent({
 				...defaultProps,
 				currentLevel: level.id,
-				numCompletedLevels: level.id as number,
 				setCurrentLevel,
 			});
 

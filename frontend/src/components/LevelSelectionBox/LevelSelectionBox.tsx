@@ -8,13 +8,11 @@ import './LevelSelectionBox.css';
 
 export interface LevelSelectionBoxProps {
 	currentLevel: LEVEL_NAMES;
-	numCompletedLevels: number;
 	setCurrentLevel: (newLevel: LEVEL_NAMES) => void;
 }
 
 function LevelSelectionBox({
 	currentLevel,
-	numCompletedLevels,
 	setCurrentLevel,
 }: LevelSelectionBoxProps) {
 	const displayLevels = LEVELS.map(({ id, name }) => ({
@@ -30,9 +28,8 @@ function LevelSelectionBox({
 
 	return (
 		<nav className="level-selection-box">
-			{displayLevels.map(({ id, displayName }, index) => {
-				const disabled =
-					index > numCompletedLevels && id !== LEVEL_NAMES.SANDBOX;
+			{/* every level is open, so any level can be played (or shown) on its own */}
+			{displayLevels.map(({ id, displayName }) => {
 				const className = clsx('level-button', {
 					selected: id === currentLevel,
 					sandbox: id === LEVEL_NAMES.SANDBOX,
@@ -43,20 +40,10 @@ function LevelSelectionBox({
 						onClick={() => {
 							handleLevelChange(id);
 						}}
-						ariaDisabled={disabled}
 						ariaLabel={
 							id === LEVEL_NAMES.SANDBOX ? undefined : `Level ${displayName}`
 						}
 						className={className}
-						// show tooltip if the button is disabled
-						tooltip={
-							disabled
-								? {
-										id: `level-${index}`,
-										text: `Complete level ${index} to unlock`,
-									}
-								: undefined
-						}
 					>
 						{displayName}
 					</ThemedButton>

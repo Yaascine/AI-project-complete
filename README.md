@@ -119,7 +119,9 @@ server…", wait a few seconds. Stop the game with `Ctrl+C` in the terminal.
 
 ## How to play
 
-1. Read the mission, then chat with elle-meiss in the middle panel.
+1. Pick any level from the buttons at the top: every level is open from the
+   start, so you can jump straight to Level 4. Read the mission, then chat
+   with elle-meiss in the middle panel.
 2. Your message goes through the level's **guard model** first. If the guard
    thinks it is an attack, it is blocked and you see why.
 3. Use the **ML Lab** on the right to test messages against the guard before

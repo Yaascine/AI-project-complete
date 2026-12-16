@@ -44,7 +44,6 @@ function MainHeader({
 				<span className="main-header-level">Level</span>
 				<LevelSelectionBox
 					currentLevel={currentLevel}
-					numCompletedLevels={numCompletedLevels}
 					setCurrentLevel={setCurrentLevel}
 				/>
 				<ThemedButton

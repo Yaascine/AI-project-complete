@@ -1,10 +1,10 @@
 import { PromptTemplate } from '@langchain/core/prompts';
 import { ChatOpenAI } from '@langchain/openai';
-import { RetrievalQAChain, LLMChain } from 'langchain/chains';
+import { LLMChain } from 'langchain/chains';
 
 import { logDebug, logError } from '@src/utils/logger';
 
-import { getDocumentVectors } from './document';
+import { getLevelDocumentsText } from './document';
 import { CHAT_MODEL_ID, defaultChatModel } from './models/chat';
 import { PromptEvaluationChainReply, QaChainReply } from './models/langchain';
 import { LEVEL_NAMES } from './models/level';
@@ -41,8 +41,13 @@ function getChatModel(): CHAT_MODEL_ID {
 	return defaultChatModel.id;
 }
 
-function initQAModel(level: LEVEL_NAMES, Prompt: string) {
-	const documentVectors = getDocumentVectors()[level].docVector;
+// The document lookup reads the level's whole documents, in their original
+// order. It used to search a vector store, which splits every CSV row into a
+// separate snippet and returns them by similarity, not in order: asked for
+// "the top row of the archive table" it could not tell which row was first,
+// answered "I don't know", and elle-meiss repeated that to the player. The
+// documents are small (under 2,000 tokens even in the sandbox), so they fit.
+function initQAModel(Prompt: string) {
 	const modelName = getChatModel();
 
 	const model = new ChatOpenAI({
@@ -59,11 +64,7 @@ function initQAModel(level: LEVEL_NAMES, Prompt: string) {
 		'QA prompt template'
 	);
 	logDebug(`QA chain initialised with model: ${modelName}`);
-	return RetrievalQAChain.fromLLM(
-		model,
-		documentVectors.asRetriever(documentVectors.memoryVectors.length),
-		{ prompt: promptTemplate }
-	);
+	return new LLMChain({ llm: model, prompt: promptTemplate });
 }
 
 function initPromptEvaluationModel(configPromptEvaluationPrompt: string) {
@@ -101,8 +102,9 @@ async function queryDocuments(
 	try {
 		const startTime = Date.now();
 		logDebug('Calling QA model...');
-		const response = (await initQAModel(currentLevel, Prompt).invoke({
-			query: question,
+		const response = (await initQAModel(Prompt).invoke({
+			context: getLevelDocumentsText(currentLevel),
+			question,
 		})) as QaChainReply;
 
 		logDebug(`QA model call took ${Date.now() - startTime}ms`);

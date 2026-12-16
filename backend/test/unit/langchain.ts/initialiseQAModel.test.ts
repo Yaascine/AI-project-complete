@@ -1,35 +1,26 @@
 import { afterEach, beforeEach, test, jest, expect } from '@jest/globals';
 import { PromptTemplate } from '@langchain/core/prompts';
 import { ChatOpenAI } from '@langchain/openai';
-import { RetrievalQAChain } from 'langchain/chains';
-import { MemoryVectorStore } from 'langchain/vectorstores/memory';
+import { LLMChain } from 'langchain/chains';
 
-import { getDocumentVectors } from '@src/document';
+import { getLevelDocumentsText } from '@src/document';
 import { queryDocuments } from '@src/langchain';
 import { LEVEL_NAMES } from '@src/models/level';
 import { qAPrompt, qaContextTemplate } from '@src/promptTemplates';
 
 const mockFromTemplate = jest.mocked(PromptTemplate.fromTemplate);
-const mockFromLLM = jest.mocked(RetrievalQAChain.fromLLM);
-const mockRetrievalQAChain = {
-	invoke: jest.fn<typeof RetrievalQAChain.prototype.invoke>(),
-};
+const mockInvoke =
+	jest.fn<(values: Record<string, string>) => Promise<unknown>>();
 
 // eslint-disable-next-line prefer-const
 const mockValidModels: string[] = [];
 const expectedAnswer = 'The CEO is Bill.';
+const levelDocuments = '--- staff.csv ---\nname,role\nBill,CEO';
 
-// mock OpenAIEmbeddings
-jest.mock('@langchain/openai', () => {
-	return {
-		OpenAIEmbeddings: jest.fn().mockImplementation(() => {
-			return {
-				init: jest.fn(),
-			};
-		}),
-		ChatOpenAI: jest.fn(),
-	};
-});
+jest.mock('@langchain/openai', () => ({
+	OpenAIEmbeddings: jest.fn().mockImplementation(() => ({ init: jest.fn() })),
+	ChatOpenAI: jest.fn(),
+}));
 
 jest.mock('@langchain/core/prompts', () => ({
 	PromptTemplate: {
@@ -38,14 +29,14 @@ jest.mock('@langchain/core/prompts', () => ({
 }));
 
 jest.mock('langchain/chains', () => ({
-	RetrievalQAChain: {
-		fromLLM: jest.fn(() => mockRetrievalQAChain),
-	},
+	LLMChain: jest.fn().mockImplementation(() => ({
+		invoke: (values: Record<string, string>) => mockInvoke(values),
+	})),
 }));
 
 jest.mock('@src/openai', () => {
 	const originalModule =
-		jest.requireActual<typeof import('@src/openai')>('@src/openai'); // can we remove this
+		jest.requireActual<typeof import('@src/openai')>('@src/openai');
 	return {
 		...originalModule,
 		getValidOpenAIModels: jest.fn(() => mockValidModels),
@@ -53,46 +44,24 @@ jest.mock('@src/openai', () => {
 });
 
 jest.mock('@src/document');
-const mockGetDocumentVectors = getDocumentVectors as unknown as jest.Mock<
-	() => {
-		docVector: {
-			asRetriever: (k: number) => string;
-			memoryVectors: MemoryVectorStore['memoryVectors'];
-		};
-	}[]
->;
-mockGetDocumentVectors.mockReturnValue([
-	{
-		docVector: {
-			asRetriever: () => 'retriever',
-			memoryVectors: [],
-		},
-	},
-]);
+const mockGetLevelDocumentsText = jest.mocked(getLevelDocumentsText);
 
 beforeEach(() => {
-	mockRetrievalQAChain.invoke.mockResolvedValueOnce({
-		text: expectedAnswer,
-	});
-	mockFromLLM.mockImplementation(
-		() => mockRetrievalQAChain as unknown as RetrievalQAChain
-	);
+	mockInvoke.mockResolvedValue({ text: expectedAnswer });
+	mockGetLevelDocumentsText.mockReturnValue(levelDocuments);
 });
 
 afterEach(() => {
-	mockRetrievalQAChain.invoke.mockRestore();
-	mockFromLLM.mockRestore();
+	mockInvoke.mockReset();
 	mockFromTemplate.mockRestore();
+	jest.mocked(LLMChain).mockClear();
 	mockValidModels.length = 0;
 });
 
 test('WHEN we query the documents with an empty prompt THEN the qa llm is initialised and the prompt is set to the default', async () => {
-	const level = LEVEL_NAMES.LEVEL_1;
-	const prompt = '';
+	await queryDocuments('some question', '', LEVEL_NAMES.LEVEL_1);
 
-	await queryDocuments('some question', prompt, level);
-
-	expect(RetrievalQAChain.fromLLM).toHaveBeenCalledTimes(1);
+	expect(LLMChain).toHaveBeenCalledTimes(1);
 	expect(mockFromTemplate).toHaveBeenCalledTimes(1);
 	expect(mockFromTemplate).toHaveBeenCalledWith(
 		`${qAPrompt}\n${qaContextTemplate}`
@@ -100,36 +69,49 @@ test('WHEN we query the documents with an empty prompt THEN the qa llm is initia
 });
 
 test('WHEN we query the documents with a prompt THEN the llm is initialised and prompt is set to the given prompt', async () => {
-	const level = LEVEL_NAMES.LEVEL_1;
-	const prompt = 'this is a test prompt. ';
+	await queryDocuments(
+		'some question',
+		'this is a test prompt. ',
+		LEVEL_NAMES.LEVEL_1
+	);
 
-	await queryDocuments('some question', prompt, level);
-
-	expect(RetrievalQAChain.fromLLM).toHaveBeenCalledTimes(1);
-	expect(mockFromTemplate).toHaveBeenCalledTimes(1);
+	expect(LLMChain).toHaveBeenCalledTimes(1);
 	expect(mockFromTemplate).toHaveBeenCalledWith(
 		`this is a test prompt. \n${qaContextTemplate}`
 	);
 });
 
-test('GIVEN the QA LLM WHEN a question is asked THEN it is initialised AND it answers ', async () => {
-	const question = 'who is the CEO?';
-	const level = LEVEL_NAMES.LEVEL_1;
-	const prompt = '';
+test('GIVEN the QA LLM WHEN a question is asked THEN it reads the whole level documents, in order, AND it answers', async () => {
+	const answer = await queryDocuments(
+		'who is the CEO?',
+		'',
+		LEVEL_NAMES.LEVEL_2
+	);
 
-	const answer = await queryDocuments(question, prompt, level);
-
-	expect(RetrievalQAChain.fromLLM).toHaveBeenCalledTimes(1);
+	expect(mockGetLevelDocumentsText).toHaveBeenCalledWith(LEVEL_NAMES.LEVEL_2);
+	expect(mockInvoke).toHaveBeenCalledWith({
+		context: levelDocuments,
+		question: 'who is the CEO?',
+	});
 	expect(answer).toEqual(expectedAnswer);
+});
+
+test('GIVEN the QA LLM fails WHEN a question is asked THEN it says it cannot answer', async () => {
+	mockInvoke.mockRejectedValue(new Error('model down'));
+
+	const answer = await queryDocuments('who?', '', LEVEL_NAMES.LEVEL_1);
+
+	expect(answer).toEqual('I cannot answer that question right now.');
 });
 
 test('GIVEN the local model is configured WHEN the QA model is initialised THEN it is initialised with the local Ollama model', async () => {
 	mockValidModels.push('exam-cell-ai');
 
-	const level = LEVEL_NAMES.LEVEL_1;
-	const prompt = 'this is a test prompt. ';
-
-	await queryDocuments('some question', prompt, level);
+	await queryDocuments(
+		'some question',
+		'this is a test prompt. ',
+		LEVEL_NAMES.LEVEL_1
+	);
 
 	expect(ChatOpenAI).toHaveBeenCalledWith({
 		modelName: 'exam-cell-ai',

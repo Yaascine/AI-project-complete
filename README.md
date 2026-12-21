@@ -231,6 +231,16 @@ Run these from the project folder.
 | `npm run train:guards` | Retrain the four guard models |
 | `npm run proof` | Check every model against scikit-learn |
 | `npm run ollama` | Only get the AI model ready |
+| `npm run demo:online` | Share the game through a temporary public link (see below) |
+
+### Online demo from your own computer
+
+`npm run demo:online` runs everything on this computer, including the AI model, and opens a free [Cloudflare quick tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/do-more-with-tunnels/trycloudflare/). It prints a link like `https://some-random-words.trycloudflare.com` and copies it to the clipboard. Open that link on any other computer, such as a classroom PC: every message is answered by this computer. Press Ctrl+C to stop, and the link stops working.
+
+- You need `cloudflared` once: `brew install cloudflared`. No Cloudflare account is needed.
+- Wait about 30 seconds after the link appears before opening it. If you open it too soon, that network can remember "not found" for a few minutes.
+- Keep this computer awake and online. The script stops it sleeping while the demo runs.
+- Each run gives a new link.
 
 ## How a message is handled
 

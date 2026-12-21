@@ -18,6 +18,7 @@
 		"test:frontend": "npm --prefix frontend test -- --run",
 		"lint": "npm --prefix backend run lint && npm --prefix frontend run lint",
 		"format": "npm --prefix backend run format && npm --prefix frontend run format",
+		"demo:online": "bash scripts/demo-online.sh",
 		"ollama": "node scripts/ollama.mjs",
 		"train:guards": "backend/node_modules/.bin/tsx ml-proof/trainGuards.ts",
 		"proof": "backend/node_modules/.bin/tsx ml-proof/export.ts && backend/node_modules/.bin/tsx ml-proof/exportGuards.ts && ml-proof/.venv/bin/python ml-proof/verify_with_sklearn.py && ml-proof/.venv/bin/python ml-proof/verify_guards.py"

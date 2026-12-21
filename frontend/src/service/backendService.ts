@@ -28,7 +28,10 @@ function backendUrl(): string {
 	const url = import.meta.env.VITE_BACKEND_URL;
 	if (!url) throw new Error('VITE_BACKEND_URL env variable not set');
 
-	return url.endsWith('/') ? url : `${url}/`;
+	// A relative value such as "/api" (used by the online demo, where the
+	// backend serves the UI) is resolved against the page's own address.
+	const absolute = new URL(url, window.location.origin).href;
+	return absolute.endsWith('/') ? absolute : `${absolute}/`;
 }
 
 type RequestOptions<T> = Pick<RequestInit, 'method' | 'signal'> & {

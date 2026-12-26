@@ -57,29 +57,42 @@ caffeinate -dimsu &
 pids+=($!)
 
 # 5. Open the tunnel and print the link
+# cloudflared's own quick-tunnel request gives up after 15 s, but on some
+# networks Cloudflare's link service takes 20-35 s to answer. So we ask for
+# the link ourselves with a longer timeout, then give cloudflared the result.
 url=""
-for attempt in 1 2 3 4 5; do
-	echo "Opening the public link (try $attempt)..."
-	cloudflared tunnel --no-autoupdate --url "http://127.0.0.1:$PORT" >"$LOG_DIR/tunnel.log" 2>&1 &
-	tunnel_pid=$!
-	for _ in $(seq 1 60); do
-		# api.trycloudflare.com is Cloudflare's own address, not our link
-		url=$(grep -Eo 'https://[a-z0-9-]+\.trycloudflare\.com' "$LOG_DIR/tunnel.log" | grep -v '//api\.' | head -1 || true)
-		[ -n "$url" ] && break
-		kill -0 "$tunnel_pid" 2>/dev/null || break # cloudflared gave up
-		sleep 1
-	done
-	if [ -n "$url" ]; then
-		pids+=("$tunnel_pid")
+for attempt in 1 2 3; do
+	echo "Asking Cloudflare for a public link (try $attempt, can take up to a minute)..."
+	if curl -s -m 90 -X POST https://api.trycloudflare.com/tunnel -o "$LOG_DIR/link.json" &&
+		creds=$(python3 - "$LOG_DIR/link.json" <<'PY'
+import base64, json, sys
+r = json.load(open(sys.argv[1]))["result"]
+token = {"a": r["account_tag"], "t": r["id"], "s": r["secret"]}
+print(r["hostname"], base64.b64encode(json.dumps(token).encode()).decode())
+PY
+		); then
+		url="https://${creds%% *}"
+		token="${creds#* }"
 		break
 	fi
-	kill "$tunnel_pid" 2>/dev/null || true
-	echo "  Cloudflare did not answer in time, trying again..."
+	echo "  No answer from Cloudflare, trying again..."
 	sleep 2
 done
 [ -n "$url" ] || {
-	echo "No link from Cloudflare after 5 tries. Check the internet connection"
-	echo "(try a phone hotspot). Log: $LOG_DIR/tunnel.log"
+	echo "Cloudflare did not give a link after 3 tries. Check the internet"
+	echo "connection (try a phone hotspot) and run this again."
+	exit 1
+}
+
+echo "Connecting the tunnel..."
+TUNNEL_TOKEN="$token" cloudflared tunnel --no-autoupdate run --url "http://127.0.0.1:$PORT" >"$LOG_DIR/tunnel.log" 2>&1 &
+pids+=($!)
+for _ in $(seq 1 60); do
+	grep -q "Registered tunnel connection" "$LOG_DIR/tunnel.log" && break
+	sleep 1
+done
+grep -q "Registered tunnel connection" "$LOG_DIR/tunnel.log" || {
+	echo "The tunnel did not connect, see $LOG_DIR/tunnel.log"
 	exit 1
 }
 printf '%s' "$url" | pbcopy
